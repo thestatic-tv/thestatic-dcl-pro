@@ -29,6 +29,8 @@ npm run deploy:test    # Test world
 ```typescript
 staticTV = new StaticTVClient({
   apiKey: 'dcls_YOUR_API_KEY_HERE',  // Pro: the tier comes from the key, not the prefix
+  onVideoPlay: (url) => playVideoOnScreen(url),  // also what turns the Admin Panel on (or videoScreen, a sceneId, enableProFeatures())
+  onVideoStop: () => stopVideoOnScreen(),
   guideUI: { onVideoSelect: handleVideoSelect },
   chatUI: { position: 'right' }
 })
