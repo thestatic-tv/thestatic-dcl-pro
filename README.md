@@ -5,8 +5,9 @@ PRO tier template with ALL SDK features: video screen, Guide UI, Chat, and **Adm
 ## What This Example Shows
 
 - **Video Screen** - Stream video with automatic fallback
-- **Guide UI** - Browse channels and select videos
+- **Guide UI** - Browse channels and select videos (the VIDEOS button)
 - **Chat UI** - Real-time messaging with other viewers
+- **Static Radio** - Free radio stations (the RADIO button)
 - **Admin Panel** - Video/mod controls (PRO EXCLUSIVE)
 - **Visitor Tracking** - Session analytics included
 
@@ -59,11 +60,31 @@ ReactEcsRenderer.setUiRenderer(() => {
     children: [
       staticTV.guideUI?.getComponent(),
       staticTV.chatUI?.getComponent(),
-      staticTV.adminPanel?.getComponent()  // PRO tier only
+      staticTV.adminPanel?.getComponent(), // PRO tier only
+      staticTV.radioComponent(),           // Static Radio
+      staticTV.noticeComponent()           // the SDK's notices
     ].filter(Boolean)
   })
 })
 ```
+
+## Static Radio
+
+Standard and Pro scenes get a **RADIO** button with Static Radio's free stations. Nothing plays on
+arrival: a visitor picks a station. A station picked stops the video, and a video started pauses
+the radio until it ends. The radio plays on the deployed scene registered to your key; a local
+preview shows the panel and says so.
+
+```typescript
+staticTV = new StaticTVClient({
+  apiKey: 'dcls_YOUR_API_KEY_HERE',
+  // radio: { autoplay: true, station: 'chill' },  // start a station on arrival
+  // radio: false,                                 // no radio at all (a scene with its own)
+  ...
+})
+```
+
+Your own toolbar buttons start at `staticTV.firstSceneSlot`, so none lands on RADIO.
 
 ## Project Structure
 
@@ -95,6 +116,7 @@ thestatic-dcl-pro/
 | Video Screen | No | Yes | Yes |
 | Guide UI | No | Yes | Yes |
 | Chat UI | No | Yes | Yes |
+| Static Radio | No | Yes | Yes |
 | Admin Panel | No | No | Yes |
 
 ## Other Templates

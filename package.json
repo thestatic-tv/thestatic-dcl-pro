@@ -9,12 +9,12 @@
     "deploy:test": "sdk-commands deploy --target-content https://worlds-content-server.decentraland.org"
   },
   "dependencies": {
-    "@dcl/js-runtime": "7.17.0",
-    "@dcl/sdk": "7.17.0",
-    "@thestatic-tv/dcl-sdk": "^2.11.1"
+    "@dcl/js-runtime": "7.33.0",
+    "@dcl/sdk": "7.33.0",
+    "@thestatic-tv/dcl-sdk": "^2.24.0"
   },
   "devDependencies": {
-    "@dcl/sdk-commands": "7.17.0"
+    "@dcl/sdk-commands": "7.33.0"
   },
   "overrides": {
     "@dcl/asset-packs": "2.9.2"

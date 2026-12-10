@@ -158,15 +158,9 @@ function stopVideoOnScreen() {
 }
 
 // Initialize UI modules when available (Standard/Pro tiers)
-// Polls for features since they're enabled async after session starts
+// The guide and chat exist once the session's answer names the tier (onFeaturesReady)
 async function initializeUI() {
-  // Wait up to 10 seconds for features to be enabled
-  // isFree returns true until server confirms tier
-  let attempts = 0
-  while (staticTV.isFree && attempts < 20) {
-    await new Promise(resolve => setTimeout(resolve, 500))
-    attempts++
-  }
+  await staticTV.onFeaturesReady()
 
   if (staticTV.guideUI) await staticTV.guideUI.init()
   if (staticTV.chatUI) await staticTV.chatUI.init()
@@ -190,7 +184,7 @@ function updateUIForPaidMode() {
   mutableInfoTitle.text = isPro ? 'PRO FEATURES' : 'STANDARD FEATURES'
 
   const mutableInfoContent = TextShape.getMutable(infoContent)
-  mutableInfoContent.text = 'Channel Guide UI - Browse streams\nReal-time Chat - Talk to viewers\nWatch Metrics - Track engagement\nClick GUIDE or CHAT to try!'
+  mutableInfoContent.text = 'Channel Guide UI - Browse streams\nReal-time Chat - Talk to viewers\nWatch Metrics - Track engagement\nClick VIDEOS, CHAT or RADIO to try!'
 }
 
 // ============================================================================
@@ -205,6 +199,9 @@ export function main() {
     apiKey: API_KEY,
     onVideoPlay: (url) => playVideoOnScreen(url),
     onVideoStop: () => stopVideoOnScreen(),
+    // Static Radio: a RADIO button and its free stations; nothing plays until a visitor picks one
+    // radio: { autoplay: true, station: 'chill' },   // start a station on arrival
+    // radio: false,                                  // no radio (a scene with its own)
     guideUI: { onVideoSelect: handleVideoSelect },
     chatUI: { position: 'right' }
   })
@@ -220,9 +217,13 @@ export function main() {
 // This MUST be outside main() - it's a DCL requirement.
 // The SDK provides UI components, but you must render them.
 //
-// Guide UI: Channel browser - click videos to play on your screen
-// Chat UI: Real-time chat with other viewers
-// Admin Panel: (PRO TIER) Video/mod controls - included in this template
+// Guide UI (VIDEOS): Channel browser - click videos to play on your screen
+// Chat UI (CHAT): Real-time chat with other viewers
+// Admin Panel (ADMIN): (PRO TIER) Video/mod controls - included in this template
+// Radio (RADIO): Static Radio's free stations (a station picked stops the video; a video pauses it)
+// Notices: what the SDK tells visitors (a channel offline, a locked stream, an admin's broadcast)
+//
+// Your own toolbar buttons start at staticTV.firstSceneSlot, so none lands on ADMIN or RADIO.
 //
 // ============================================================================
 ReactEcsRenderer.setUiRenderer(() => {
@@ -232,7 +233,9 @@ ReactEcsRenderer.setUiRenderer(() => {
     children: [
       staticTV.guideUI?.getComponent(),    // Channel browser panel
       staticTV.chatUI?.getComponent(),     // Chat panel
-      staticTV.adminPanel?.getComponent()  // Admin Panel (PRO tier)
+      staticTV.adminPanel?.getComponent(), // Admin Panel (PRO tier)
+      staticTV.radioComponent(),           // Static Radio
+      staticTV.noticeComponent()           // The SDK's notices
     ].filter(Boolean)
   })
 })
@@ -947,7 +950,7 @@ Transform.create(videoScreenLabel, {
   rotation: Quaternion.fromEulerDegrees(0, 90, 0)
 })
 TextShape.create(videoScreenLabel, {
-  text: 'Click GUIDE to browse channels',
+  text: 'Click VIDEOS to browse channels',
   fontSize: 1.5,
   textColor: COLORS.cyan,
   width: 10,

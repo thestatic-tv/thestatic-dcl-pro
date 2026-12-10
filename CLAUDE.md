@@ -4,7 +4,7 @@ Notes for an AI assistant (or you) working in a clone of this template. The READ
 
 ## What this is
 
-A starter Decentraland scene (SDK 7) connected to [thestatic.tv](https://thestatic.tv) through the [`@thestatic-tv/dcl-sdk`](https://www.npmjs.com/package/@thestatic-tv/dcl-sdk) package on its PRO tier: everything in Standard (a video screen fed by thestatic.tv's channels, the Guide UI, the Chat UI, watch time, visitor analytics) plus the in-scene **Admin Panel**, the scene owner's video and moderation controls.
+A starter Decentraland scene (SDK 7) connected to [thestatic.tv](https://thestatic.tv) through the [`@thestatic-tv/dcl-sdk`](https://www.npmjs.com/package/@thestatic-tv/dcl-sdk) package on its PRO tier: everything in Standard (a video screen fed by thestatic.tv's channels, the Guide UI, the Chat UI, Static Radio's free stations, watch time, visitor analytics) plus the in-scene **Admin Panel**, the scene owner's video and moderation controls.
 
 ## Files
 
@@ -26,8 +26,10 @@ staticTV = new StaticTVClient({
 ```
 
 - The scene owns the screen: the SDK says what to play through `onVideoPlay` and `onVideoStop`. With the key alone, a guide pick plays nowhere and there is no Admin Panel.
-- The guide and chat exist only once the session's answer names the tier, so `initializeUI()` waits (up to 10 seconds) before it starts them.
-- `ReactEcsRenderer.setUiRenderer` draws `staticTV.guideUI`, `staticTV.chatUI` and `staticTV.adminPanel`; without it none of them appear.
+- The guide and chat exist only once the session's answer names the tier, so `initializeUI()` waits for `staticTV.onFeaturesReady()` before it starts them.
+- `ReactEcsRenderer.setUiRenderer` draws `staticTV.guideUI`, `staticTV.chatUI`, `staticTV.adminPanel`, `staticTV.radioComponent()` and `staticTV.noticeComponent()`; without it none of them appear.
+- Static Radio is on for a Standard or Pro key: nothing plays until a visitor picks a station, a pick stops the video and a video pauses the radio. `radio: { autoplay: true, station: 'chill' }` starts one on arrival; `radio: false` turns it off. It plays only on the deployed scene registered to the key.
+- Your own toolbar buttons start at `staticTV.firstSceneSlot`, so none lands on ADMIN or RADIO.
 
 ## Run it
 
