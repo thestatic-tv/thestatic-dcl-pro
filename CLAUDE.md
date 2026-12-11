@@ -21,7 +21,8 @@ staticTV = new StaticTVClient({
   onVideoPlay: (url) => playVideoOnScreen(url),  // also what turns the Admin Panel on (or videoScreen, a sceneId, enableProFeatures())
   onVideoStop: () => stopVideoOnScreen(),
   guideUI: { onVideoSelect: handleVideoSelect },
-  chatUI: { position: 'right' }
+  chatUI: { position: 'right' },
+  offline: { dclStream: true }  // DCL STREAM in the Admin Panel's VIDEO tab, and offline mode
 })
 ```
 
@@ -29,6 +30,7 @@ staticTV = new StaticTVClient({
 - The guide and chat exist only once the session's answer names the tier, so `initializeUI()` waits for `staticTV.onFeaturesReady()` before it starts them.
 - `ReactEcsRenderer.setUiRenderer` draws `staticTV.guideUI`, `staticTV.chatUI`, `staticTV.adminPanel`, `staticTV.radioComponent()` and `staticTV.noticeComponent()`; without it none of them appear.
 - Static Radio is on for a Standard or Pro key: nothing plays until a visitor picks a station, a pick stops the video and a video pauses the radio. `radio: { autoplay: true, station: 'chill' }` starts one on arrival; `radio: false` turns it off. It plays only on the deployed scene registered to the key.
+- DCL STREAM (the Admin Panel's VIDEO tab) is the OBS server and stream key for Decentraland's own stream, with ACTIVATE to play it for everyone here. It is drawn only with `offline: { dclStream: true }`, which also turns on offline mode. Decentraland gives the key to the LAND owner and the scene's DCL admins, in the deployed scene only: a local preview says so.
 - Your own toolbar buttons start at `staticTV.firstSceneSlot`, so none lands on ADMIN or RADIO.
 
 ## Run it

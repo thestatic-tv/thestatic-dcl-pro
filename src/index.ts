@@ -199,14 +199,15 @@ function updateUIForPaidMode() {
   const proFeatures = [
     'Admin Panel - Play videos, slots & broadcasts',
     'Your Channel - Go live on your own screen',
-    'Moderation - Scene admins, kick & ban'
+    'Moderation - Scene admins, kick & ban',
+    "DCL Stream - Decentraland's own stream, from OBS"
   ]
   const mutableInfoContent = TextShape.getMutable(infoContent)
   mutableInfoContent.text = isPro
     ? [...standardFeatures, ...proFeatures, 'Click VIDEOS, CHAT, RADIO or ADMIN to try!'].join('\n')
     : [...standardFeatures, 'Click VIDEOS, CHAT or RADIO to try!'].join('\n')
-  // Nine lines on the same board: a size down keeps them between the title and the footer
-  mutableInfoContent.fontSize = 1.4
+  // Ten lines on the same board: a size down keeps them between the title and the footer
+  mutableInfoContent.fontSize = 1.3
 }
 
 // ============================================================================
@@ -225,7 +226,13 @@ export function main() {
     // radio: { autoplay: true, station: 'chill' },   // start a station on arrival
     // radio: false,                                  // no radio (a scene with its own)
     guideUI: { onVideoSelect: handleVideoSelect },
-    chatUI: { position: 'right' }
+    chatUI: { position: 'right' },
+    // DCL STREAM in the Admin Panel's VIDEO tab: the OBS server and stream key for Decentraland's own stream (the
+    // key comes from Decentraland, for the LAND owner and the scene's DCL admins), and ACTIVATE to play it for
+    // everyone here. Keys work only in the deployed scene, never in a local preview. It also turns on offline mode:
+    // if thestatic.tv cannot be reached, VIDEOS still offers Decentraland's stream (add videos, slots and admins
+    // wallets here for more; the SDK README's "Offline mode" section)
+    offline: { dclStream: true }
   })
 
   // Initialize UI modules (Guide, Chat, Admin Panel)
