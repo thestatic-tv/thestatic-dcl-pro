@@ -199,15 +199,17 @@ function updateUIForPaidMode() {
   const proFeatures = [
     'Admin Panel - Play videos, slots & broadcasts',
     'Your Channel - Go live on your own screen',
-    'Moderation - Scene admins, kick & ban',
-    "DCL Stream - Decentraland's own stream, from OBS"
+    'Moderation - Scene admins, kick & ban'
   ]
+  // Decentraland's own Live Streaming (its docs' name: OBS to the scene, the key from its Admin UI), drawn by the SDK as
+  // DCL STREAM in ADMIN's VIDEO tab: its own line under the features, a blank line between
+  const dclLiveStreaming = 'DCL Live Streaming - Go live from OBS'
   const mutableInfoContent = TextShape.getMutable(infoContent)
   mutableInfoContent.text = isPro
-    ? [...standardFeatures, ...proFeatures, 'Click VIDEOS, CHAT, RADIO or ADMIN to try!'].join('\n')
+    ? [...standardFeatures, ...proFeatures, '', dclLiveStreaming, '', 'Click VIDEOS, CHAT, RADIO or ADMIN to try!'].join('\n')
     : [...standardFeatures, 'Click VIDEOS, CHAT or RADIO to try!'].join('\n')
-  // Ten lines on the same board: a size down keeps them between the title and the footer
-  mutableInfoContent.fontSize = 1.3
+  // Twelve lines on Pro (two of them blank): a size down keeps them between the title and the footer
+  mutableInfoContent.fontSize = 1.25
 }
 
 // ============================================================================

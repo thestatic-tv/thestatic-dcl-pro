@@ -49,7 +49,7 @@ The Admin Panel gives you in-scene controls:
 - Play a video or link for everyone, save slots 1-5, send broadcasts
 - Your own thestatic.tv channel on the screen
 - Moderation: scene admins, kick and ban
-- DCL STREAM: the OBS server and stream key for Decentraland's own stream, and ACTIVATE to play it for everyone here. Decentraland gives the key to the LAND owner and the scene's DCL admins, and only in the deployed scene, never in a local preview. `offline: { dclStream: true }` turns it on, and with it offline mode: if thestatic.tv cannot be reached, VIDEOS still offers Decentraland's stream (the SDK README's "Offline mode").
+- DCL STREAM (Decentraland's Live Streaming): the OBS server and stream key for Decentraland's own stream, and ACTIVATE to play it for everyone here. Decentraland gives the key to the LAND owner and the scene's DCL admins, and only in the deployed scene, never in a local preview. `offline: { dclStream: true }` turns it on, and with it offline mode: if thestatic.tv cannot be reached, VIDEOS still offers Decentraland's stream (the SDK README's "Offline mode").
 
 To render the Admin Panel, include it in your UI renderer:
 
