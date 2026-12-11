@@ -44,12 +44,19 @@ import {
   InputAction,
   VideoPlayer,
   Billboard,
-  BillboardMode
+  BillboardMode,
+  executeTask
 } from '@dcl/sdk/ecs'
 import { Color4, Vector3, Quaternion } from '@dcl/sdk/math'
 import ReactEcs, { ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
 import { openExternalUrl } from '~system/RestrictedActions'
-import { StaticTVClient, GuideVideo } from '@thestatic-tv/dcl-sdk'
+import {
+  StaticTVClient,
+  GuideVideo,
+  getSceneBounds,
+  isPlayerInBounds,
+  getPlayerPosition
+} from '@thestatic-tv/dcl-sdk'
 
 // Key helper - DELETE DELETE_THIS_DEMO.ts when using your own key
 import { getDemoKey } from './DELETE_THIS_DEMO'
@@ -178,7 +185,9 @@ function updateUIForPaidMode() {
 
   // Update subtitle text
   const mutableSubtitle = TextShape.getMutable(subtitleText)
-  mutableSubtitle.text = isPro ? 'PRO - Guide, Chat & Admin Panel' : 'STANDARD - Guide & Chat Available'
+  mutableSubtitle.text = isPro ? 'PRO - Guide, Chat, Radio & Admin Panel' : 'STANDARD - Guide, Chat & Radio'
+  // The Pro line is the longest: a size down keeps it inside the sign
+  if (isPro) mutableSubtitle.fontSize = 1.7
 
   // Update info panel
   const mutableInfoTitle = TextShape.getMutable(infoTitle)
@@ -209,6 +218,11 @@ export function main() {
 
   // Initialize UI modules (Guide, Chat, Admin Panel)
   initializeUI()
+
+  // The scene's parcels for the IN SCENE row on the status panel
+  executeTask(async () => {
+    sceneBounds = await getSceneBounds()
+  })
 }
 
 // ============================================================================
@@ -457,11 +471,11 @@ TextShape.create(subtitleText, {
 // STATUS PANEL
 // ============================================
 
-// Status panel backdrop
+// Status panel backdrop (two rows for the session, two for where you stand)
 const statusPanel = engine.addEntity()
 Transform.create(statusPanel, {
-  position: Vector3.create(8, 1.8, 1.5),
-  scale: Vector3.create(4, 1.2, 0.1)
+  position: Vector3.create(8, 1.4, 1.5),
+  scale: Vector3.create(4, 2, 0.1)
 })
 MeshRenderer.setBox(statusPanel)
 MeshCollider.setBox(statusPanel)
@@ -502,6 +516,44 @@ TextShape.create(timerText, {
   text: 'TIME: 00:00',
   fontSize: 1.2,
   textColor: COLORS.white,
+  width: 6
+})
+
+// IN SCENE vs SESSION: the session starts as soon as the scene loads, so it can be ACTIVE while you stand
+// outside its parcels (nearby). thestatic.tv counts the visit only once you step inside (the first heartbeat
+// that says in scene), which is what these two rows show.
+
+// Location indicator orb: green in the scene, red outside
+const locationOrb = engine.addEntity()
+Transform.create(locationOrb, {
+  position: Vector3.create(9.5, 1.05, 1.6),
+  scale: Vector3.create(0.25, 0.25, 0.25)
+})
+MeshRenderer.setSphere(locationOrb)
+
+// Location text: IN SCENE or OUTSIDE
+const locationText = engine.addEntity()
+Transform.create(locationText, {
+  position: Vector3.create(8.2, 1.05, 1.6),
+  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
+})
+TextShape.create(locationText, {
+  text: 'LOCATION: --',
+  fontSize: 1.5,
+  textColor: COLORS.yellow,
+  width: 6
+})
+
+// Your position in the scene's own coordinates (x, z; one parcel is 0 to 16)
+const positionText = engine.addEntity()
+Transform.create(positionText, {
+  position: Vector3.create(8.2, 0.65, 1.6),
+  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
+})
+TextShape.create(positionText, {
+  text: 'POS: (--, --)',
+  fontSize: 1.2,
+  textColor: COLORS.cyan,
   width: 6
 })
 
@@ -1161,6 +1213,30 @@ function updateStatus() {
   const mutableText = TextShape.getMutable(statusText)
   mutableText.text = isActive ? 'SESSION: ACTIVE' : 'SESSION: INACTIVE'
   mutableText.textColor = isActive ? COLORS.green : COLORS.red
+
+  updateLocation()
+}
+
+// The scene's parcels, read once at start (the SDK's own in-scene check, the one its session uses)
+let sceneBounds: Awaited<ReturnType<typeof getSceneBounds>> = null
+
+function updateLocation() {
+  const pos = getPlayerPosition()
+  const inScene = sceneBounds !== null && isPlayerInBounds(sceneBounds)
+
+  Material.setPbrMaterial(locationOrb, {
+    albedoColor: inScene ? COLORS.green : COLORS.red,
+    emissiveColor: inScene ? COLORS.greenGlow : COLORS.redGlow,
+    emissiveIntensity: 3
+  })
+
+  const mutableLocation = TextShape.getMutable(locationText)
+  mutableLocation.text = inScene ? 'LOCATION: IN SCENE' : 'LOCATION: OUTSIDE'
+  mutableLocation.textColor = inScene ? COLORS.green : COLORS.red
+
+  if (pos) {
+    TextShape.getMutable(positionText).text = `POS: (${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`
+  }
 }
 
 function updateTimer() {
