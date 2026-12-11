@@ -255,8 +255,8 @@ function boardText(x: number, y: number, text: string, fontSize: number, color: 
 function dclLineMarks(y: number) {
   const logo = engine.addEntity()
   Transform.create(logo, {
-    position: Vector3.create(BOARD_ROWS.leftX - 0.25, y, BOARD_ROWS.z + 0.05),
-    scale: Vector3.create(0.34, 0.34, 1)
+    position: Vector3.create(BOARD_ROWS.leftX - 0.2, y, BOARD_ROWS.z + 0.05),
+    scale: Vector3.create(0.24, 0.24, 1)
   })
   MeshRenderer.setPlane(logo)
   const logoTexture = Material.Texture.Common({ src: 'images/decentraland-logo.png' })
@@ -272,11 +272,11 @@ function dclLineMarks(y: number) {
     alphaTest: 0.5
   })
 
-  // The tag, past the line's end (about 2.5 m of text at this size)
+  // The tag, just past the line's end (the line runs to about x 7.1 at this size), sized to its word
   const tag = engine.addEntity()
   Transform.create(tag, {
-    position: Vector3.create(BOARD_ROWS.leftX + 3.45, y, BOARD_ROWS.z + 0.06),
-    scale: Vector3.create(1.2, 0.26, 0.02)
+    position: Vector3.create(BOARD_ROWS.leftX + 3.1, y, BOARD_ROWS.z + 0.06),
+    scale: Vector3.create(0.78, 0.2, 0.02)
   })
   MeshRenderer.setBox(tag)
   Material.setPbrMaterial(tag, {
@@ -285,8 +285,8 @@ function dclLineMarks(y: number) {
     emissiveIntensity: 2
   })
   const tagText = engine.addEntity()
-  Transform.create(tagText, { position: Vector3.create(BOARD_ROWS.leftX + 3.45, y, BOARD_ROWS.z) })
-  TextShape.create(tagText, { text: 'INTEGRATED', fontSize: 1.1, textColor: COLORS.white, textAlign: TextAlignMode.TAM_MIDDLE_CENTER })
+  Transform.create(tagText, { position: Vector3.create(BOARD_ROWS.leftX + 3.1, y, BOARD_ROWS.z) })
+  TextShape.create(tagText, { text: 'INTEGRATED', fontSize: 0.95, textColor: COLORS.white, textAlign: TextAlignMode.TAM_MIDDLE_CENTER })
 }
 
 // ============================================================================
