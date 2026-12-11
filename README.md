@@ -10,6 +10,7 @@ PRO tier template with ALL SDK features: video screen, Guide UI, Chat, and **Adm
 - **Static Radio** - Free radio stations (the RADIO button)
 - **Admin Panel** - Video/mod controls (PRO EXCLUSIVE)
 - **Visitor Tracking** - Session analytics included
+- **On thestatic.tv** - your dashboard's visitor stats for the scene (who is in it now, visits, time, returns, day by day), and with Pro the Scene Panel at thestatic.tv/scene/your-scene: the Admin Panel's video, broadcast and moderation controls in your browser, plus visitor analytics (top visitors, peak hours)
 
 ## SDK Tiers
 

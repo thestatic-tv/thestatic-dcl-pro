@@ -46,6 +46,7 @@ import {
   Billboard,
   BillboardMode,
   PlayerIdentityData,
+  TextAlignMode,
   executeTask
 } from '@dcl/sdk/ecs'
 import { Color4, Vector3, Quaternion } from '@dcl/sdk/math'
@@ -185,31 +186,65 @@ async function initializeUI() {
 function updateUIForPaidMode() {
   const isPro = staticTV.tier === 'pro'
 
-  // Update info panel: everything the tier includes
+  // Update info panel: everything the tier includes, in two columns (his ask, 2026-12-11): what works in the scene on
+  // the left, what thestatic.tv gives the scene's owner on the web on the right
   const mutableInfoTitle = TextShape.getMutable(infoTitle)
   mutableInfoTitle.text = isPro ? 'PRO FEATURES' : 'STANDARD FEATURES'
 
-  const standardFeatures = [
+  const inScene = [
     'Channel Guide - Live streams & videos',
     'Real-time Chat - Talk to viewers',
     'Static Radio - Free music stations',
     'Watch Metrics - Track watch time',
-    'Visitor Analytics - Who visits, and for how long'
+    ...(isPro
+      ? [
+          'Admin Panel - Play videos & broadcasts',
+          'Your Channel - Live on your screen',
+          'Moderation - Admins, kick & ban',
+          // Decentraland's own Live Streaming (its docs' name: OBS to the scene, the key from its Admin UI), drawn by
+          // the SDK as DCL STREAM in ADMIN's VIDEO tab: its own line under the features, a blank line between
+          '',
+          'DCL Live Streaming - Go live from OBS'
+        ]
+      : [])
   ]
-  const proFeatures = [
-    'Admin Panel - Play videos, slots & broadcasts',
-    'Your Channel - Go live on your own screen',
-    'Moderation - Scene admins, kick & ban'
+  // The web side: the dashboard's scene card for every key; the Scene Panel (thestatic.tv/scene/<your scene>, its
+  // Video, Broadcast, Mod and Analytics tabs) for a Pro key alone
+  const onTheWeb = [
+    'Visitor Stats - Visits, time, returns',
+    'In Scene Now - Who is here, live',
+    'Daily Activity - Day by day',
+    ...(isPro ? ['Scene Panel - Run it all from the web', 'Analytics - Top visitors & peak hours'] : [])
   ]
-  // Decentraland's own Live Streaming (its docs' name: OBS to the scene, the key from its Admin UI), drawn by the SDK as
-  // DCL STREAM in ADMIN's VIDEO tab: its own line under the features, a blank line between
-  const dclLiveStreaming = 'DCL Live Streaming - Go live from OBS'
-  const mutableInfoContent = TextShape.getMutable(infoContent)
-  mutableInfoContent.text = isPro
-    ? [...standardFeatures, ...proFeatures, '', dclLiveStreaming, '', 'Click VIDEOS, CHAT, RADIO or ADMIN to try!'].join('\n')
-    : [...standardFeatures, 'Click VIDEOS, CHAT or RADIO to try!'].join('\n')
-  // Twelve lines on Pro (two of them blank): a size down keeps them between the title and the footer
-  mutableInfoContent.fontSize = 1.25
+
+  TextShape.getMutable(infoContent).text = ''
+  if (!boardColumnsBuilt) {
+    boardColumnsBuilt = true
+    boardColumn(5.15, 'IN YOUR SCENE', COLORS.cyan, inScene)
+    boardColumn(8.2, 'ON THESTATIC.TV', COLORS.magenta, onTheWeb)
+  }
+
+  // The footer carries the try line, low on the board under the longer column
+  TextShape.getMutable(infoFooter).text = isPro ? 'Click VIDEOS, CHAT, RADIO or ADMIN to try!' : 'Click VIDEOS, CHAT or RADIO to try!'
+  Transform.getMutable(infoFooter).position = Vector3.create(8, 0.8, 14.8)
+}
+
+// The features board's columns: one text per row, anchored at its left edge (HQ's leaderboard rows, src/leaderboard.ts),
+// so the rows line up. A blank row is a gap.
+let boardColumnsBuilt = false
+const BOARD_ROWS = { headerY: 3.45, topY: 3.15, step: 0.24, font: 1.0, z: 14.8 }
+
+function boardColumn(x: number, header: string, color: Color4, rows: string[]) {
+  boardText(x, BOARD_ROWS.headerY, header, 1.3, color)
+  rows.forEach((row, i) => {
+    if (row !== '') boardText(x, BOARD_ROWS.topY - i * BOARD_ROWS.step, row, BOARD_ROWS.font, COLORS.white)
+  })
+}
+
+function boardText(x: number, y: number, text: string, fontSize: number, color: Color4) {
+  const row = engine.addEntity()
+  Transform.create(row, { position: Vector3.create(x, y, BOARD_ROWS.z) })
+  TextShape.create(row, { text, fontSize, textColor: color, textAlign: TextAlignMode.TAM_MIDDLE_LEFT })
 }
 
 // ============================================================================
