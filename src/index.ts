@@ -47,9 +47,10 @@ import {
   BillboardMode,
   PlayerIdentityData,
   TextAlignMode,
+  MaterialTransparencyMode,
   executeTask
 } from '@dcl/sdk/ecs'
-import { Color4, Vector3, Quaternion } from '@dcl/sdk/math'
+import { Color3, Color4, Vector3, Quaternion } from '@dcl/sdk/math'
 import ReactEcs, { ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
 import { openExternalUrl } from '~system/RestrictedActions'
 import {
@@ -220,8 +221,9 @@ function updateUIForPaidMode() {
   TextShape.getMutable(infoContent).text = ''
   if (!boardColumnsBuilt) {
     boardColumnsBuilt = true
-    boardColumn(5.15, 'IN YOUR SCENE', COLORS.cyan, inScene)
-    boardColumn(8.2, 'ON THESTATIC.TV', COLORS.magenta, onTheWeb)
+    boardColumn(BOARD_ROWS.leftX, 'IN YOUR SCENE', COLORS.cyan, inScene)
+    boardColumn(BOARD_ROWS.rightX, 'ON THESTATIC.TV', COLORS.magenta, onTheWeb)
+    if (isPro) dclLineMarks(BOARD_ROWS.topY - (inScene.length - 1) * BOARD_ROWS.step)
   }
 
   // The footer carries the try line, under the longer column and above the buttons
@@ -231,10 +233,10 @@ function updateUIForPaidMode() {
 // The features board's columns: one text per row, anchored at its left edge (HQ's leaderboard rows, src/leaderboard.ts),
 // so the rows line up. A blank row is a gap.
 let boardColumnsBuilt = false
-const BOARD_ROWS = { headerY: 4.4, topY: 4.05, step: 0.26, font: 1.0, z: 14.8 }
+const BOARD_ROWS = { leftX: 4.5, rightX: 8.5, headerY: 4.45, topY: 4.05, step: 0.29, font: 1.35, z: 14.8 }
 
 function boardColumn(x: number, header: string, color: Color4, rows: string[]) {
-  boardText(x, BOARD_ROWS.headerY, header, 1.3, color)
+  boardText(x, BOARD_ROWS.headerY, header, 1.7, color)
   rows.forEach((row, i) => {
     if (row !== '') boardText(x, BOARD_ROWS.topY - i * BOARD_ROWS.step, row, BOARD_ROWS.font, COLORS.white)
   })
@@ -244,6 +246,47 @@ function boardText(x: number, y: number, text: string, fontSize: number, color: 
   const row = engine.addEntity()
   Transform.create(row, { position: Vector3.create(x, y, BOARD_ROWS.z) })
   TextShape.create(row, { text, fontSize, textColor: color, textAlign: TextAlignMode.TAM_MIDDLE_LEFT })
+}
+
+// The DCL Live Streaming line's marks (his ask, 2026-12-11): Decentraland's logo before it, in the column's margin, and
+// an INTEGRATED tag after it, so the line reads as Decentraland's own feature, built into the Admin Panel. The logo is
+// Decentraland's own file, from its @dcl/linker-dapp package (Apache-2.0). Planes with no rotation of their own, in
+// the text's frame, read the right way round (HQ's radio sign and billboard faces)
+function dclLineMarks(y: number) {
+  const logo = engine.addEntity()
+  Transform.create(logo, {
+    position: Vector3.create(BOARD_ROWS.leftX - 0.25, y, BOARD_ROWS.z + 0.05),
+    scale: Vector3.create(0.34, 0.34, 1)
+  })
+  MeshRenderer.setPlane(logo)
+  const logoTexture = Material.Texture.Common({ src: 'images/decentraland-logo.png' })
+  Material.setPbrMaterial(logo, {
+    texture: logoTexture,
+    emissiveTexture: logoTexture,
+    emissiveColor: Color3.White(),
+    emissiveIntensity: 1,
+    roughness: 1,
+    metallic: 0,
+    specularIntensity: 0,
+    transparencyMode: MaterialTransparencyMode.MTM_ALPHA_TEST,
+    alphaTest: 0.5
+  })
+
+  // The tag, past the line's end (about 2.5 m of text at this size)
+  const tag = engine.addEntity()
+  Transform.create(tag, {
+    position: Vector3.create(BOARD_ROWS.leftX + 3.45, y, BOARD_ROWS.z + 0.06),
+    scale: Vector3.create(1.2, 0.26, 0.02)
+  })
+  MeshRenderer.setBox(tag)
+  Material.setPbrMaterial(tag, {
+    albedoColor: COLORS.magenta,
+    emissiveColor: COLORS.magentaGlow,
+    emissiveIntensity: 2
+  })
+  const tagText = engine.addEntity()
+  Transform.create(tagText, { position: Vector3.create(BOARD_ROWS.leftX + 3.45, y, BOARD_ROWS.z) })
+  TextShape.create(tagText, { text: 'INTEGRATED', fontSize: 1.1, textColor: COLORS.white, textAlign: TextAlignMode.TAM_MIDDLE_CENTER })
 }
 
 // ============================================================================
@@ -802,12 +845,12 @@ orbConfigs.forEach((cfg, i) => {
 // ============================================
 
 // Info panel background
-// A metre taller than it was (2026-12-11, his "expand the board"): the two feature columns and the try line sit above
-// GET API KEY and GET CODE, which overlap the board's foot (y 0.3 to 0.9)
+// Taller and wider than it was (2026-12-11, his "expand the board", then "looks squashed"): two feature columns at a
+// readable size, and the try line above GET API KEY and GET CODE, which overlap the board's foot (y 0.3 to 0.9)
 const infoPanelBack = engine.addEntity()
 Transform.create(infoPanelBack, {
   position: Vector3.create(8, 3, 15),
-  scale: Vector3.create(6, 5, 0.1)
+  scale: Vector3.create(8.4, 5, 0.1)
 })
 MeshRenderer.setBox(infoPanelBack)
 MeshCollider.setBox(infoPanelBack)
@@ -821,7 +864,7 @@ Material.setPbrMaterial(infoPanelBack, {
 const infoPanelFrame = engine.addEntity()
 Transform.create(infoPanelFrame, {
   position: Vector3.create(8, 3, 15.1),
-  scale: Vector3.create(6.2, 5.2, 0.05)
+  scale: Vector3.create(8.6, 5.2, 0.05)
 })
 MeshRenderer.setBox(infoPanelFrame)
 Material.setPbrMaterial(infoPanelFrame, {
@@ -861,7 +904,7 @@ TextShape.create(infoContent, {
 // Info footer
 const infoFooter = engine.addEntity()
 Transform.create(infoFooter, {
-  position: Vector3.create(8, 1.4, 14.8),
+  position: Vector3.create(8, 1.2, 14.8),
   rotation: Quaternion.fromEulerDegrees(0, 0, 0)
 })
 TextShape.create(infoFooter, {
