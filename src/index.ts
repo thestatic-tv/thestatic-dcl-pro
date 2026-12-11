@@ -224,15 +224,14 @@ function updateUIForPaidMode() {
     boardColumn(8.2, 'ON THESTATIC.TV', COLORS.magenta, onTheWeb)
   }
 
-  // The footer carries the try line, low on the board under the longer column
+  // The footer carries the try line, under the longer column and above the buttons
   TextShape.getMutable(infoFooter).text = isPro ? 'Click VIDEOS, CHAT, RADIO or ADMIN to try!' : 'Click VIDEOS, CHAT or RADIO to try!'
-  Transform.getMutable(infoFooter).position = Vector3.create(8, 0.8, 14.8)
 }
 
 // The features board's columns: one text per row, anchored at its left edge (HQ's leaderboard rows, src/leaderboard.ts),
 // so the rows line up. A blank row is a gap.
 let boardColumnsBuilt = false
-const BOARD_ROWS = { headerY: 3.45, topY: 3.15, step: 0.24, font: 1.0, z: 14.8 }
+const BOARD_ROWS = { headerY: 4.4, topY: 4.05, step: 0.26, font: 1.0, z: 14.8 }
 
 function boardColumn(x: number, header: string, color: Color4, rows: string[]) {
   boardText(x, BOARD_ROWS.headerY, header, 1.3, color)
@@ -803,10 +802,12 @@ orbConfigs.forEach((cfg, i) => {
 // ============================================
 
 // Info panel background
+// A metre taller than it was (2026-12-11, his "expand the board"): the two feature columns and the try line sit above
+// GET API KEY and GET CODE, which overlap the board's foot (y 0.3 to 0.9)
 const infoPanelBack = engine.addEntity()
 Transform.create(infoPanelBack, {
-  position: Vector3.create(8, 2.5, 15),
-  scale: Vector3.create(6, 4, 0.1)
+  position: Vector3.create(8, 3, 15),
+  scale: Vector3.create(6, 5, 0.1)
 })
 MeshRenderer.setBox(infoPanelBack)
 MeshCollider.setBox(infoPanelBack)
@@ -819,8 +820,8 @@ Material.setPbrMaterial(infoPanelBack, {
 // Info panel frame
 const infoPanelFrame = engine.addEntity()
 Transform.create(infoPanelFrame, {
-  position: Vector3.create(8, 2.5, 15.1),
-  scale: Vector3.create(6.2, 4.2, 0.05)
+  position: Vector3.create(8, 3, 15.1),
+  scale: Vector3.create(6.2, 5.2, 0.05)
 })
 MeshRenderer.setBox(infoPanelFrame)
 Material.setPbrMaterial(infoPanelFrame, {
@@ -832,7 +833,7 @@ Material.setPbrMaterial(infoPanelFrame, {
 // Info title
 const infoTitle = engine.addEntity()
 Transform.create(infoTitle, {
-  position: Vector3.create(8, 4, 14.8),
+  position: Vector3.create(8, 5, 14.8),
   rotation: Quaternion.fromEulerDegrees(0, 0, 0)
 })
 TextShape.create(infoTitle, {
@@ -846,7 +847,7 @@ TextShape.create(infoTitle, {
 // Info content
 const infoContent = engine.addEntity()
 Transform.create(infoContent, {
-  position: Vector3.create(8, 2.5, 14.8),
+  position: Vector3.create(8, 3.2, 14.8),
   rotation: Quaternion.fromEulerDegrees(0, 0, 0)
 })
 TextShape.create(infoContent, {
@@ -860,7 +861,7 @@ TextShape.create(infoContent, {
 // Info footer
 const infoFooter = engine.addEntity()
 Transform.create(infoFooter, {
-  position: Vector3.create(8, 1.2, 14.8),
+  position: Vector3.create(8, 1.4, 14.8),
   rotation: Quaternion.fromEulerDegrees(0, 0, 0)
 })
 TextShape.create(infoFooter, {
