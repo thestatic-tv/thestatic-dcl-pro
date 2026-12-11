@@ -9,7 +9,10 @@ PRO tier template with ALL SDK features: video screen, Guide UI, Chat, and **Adm
 - **Chat UI** - Real-time messaging with other viewers
 - **Static Radio** - Free radio stations (the RADIO button)
 - **Admin Panel** - Video/mod controls (PRO EXCLUSIVE)
+- **DCL Live Streaming** - Decentraland's own OBS stream, built into the Admin Panel as DCL STREAM (below)
 - **Visitor Tracking** - Session analytics included
+- **Live status** - the welcome sign shows the session, the time, IN SCENE or OUTSIDE with your position, and the players in and near the scene (the SDK's `getSceneBounds` and `isPlayerInBounds`)
+- **Features board** - two columns, what the tier gives you in the scene and on thestatic.tv
 - **On thestatic.tv** - your dashboard's visitor stats for the scene (who is in it now, visits, time, returns, day by day), and with Pro the Scene Panel at thestatic.tv/scene/your-scene: the Admin Panel's video, broadcast and moderation controls in your browser, plus visitor analytics (top visitors, peak hours)
 
 ## SDK Tiers
@@ -96,6 +99,7 @@ thestatic-dcl-pro/
 │   ├── index.ts              # Your scene entry point
 │   └── DELETE_THIS_DEMO.ts   # Demo key - DELETE when using your own key
 ├── images/
+│   ├── decentraland-logo.png   # Decentraland's logo, on the board's DCL Live Streaming line
 │   └── scene-thumbnail.png
 ├── scene.json         # Scene metadata
 └── package.json       # Dependencies
@@ -108,7 +112,7 @@ thestatic-dcl-pro/
 | `npm start` | Run locally in preview mode |
 | `npm run build` | Build for production |
 | `npm run deploy` | Deploy to Decentraland |
-| `npm run deploy:test` | Deploy to test world server |
+| `npm run deploy:test` | Deploy to a Decentraland World (needs a World name you own in `scene.json`; none is set) |
 
 ## Tier Comparison
 
@@ -120,6 +124,9 @@ thestatic-dcl-pro/
 | Chat UI | No | Yes | Yes |
 | Static Radio | No | Yes | Yes |
 | Admin Panel | No | No | Yes |
+| DCL Live Streaming (in the Admin Panel) | No | No | Yes |
+| Visitor stats on your thestatic.tv dashboard | Yes | Yes | Yes |
+| Scene Panel on thestatic.tv (the Admin Panel in your browser, visitor analytics) | No | No | Yes |
 
 ## Other Templates
 
@@ -130,6 +137,6 @@ thestatic-dcl-pro/
 
 ## Resources
 
-- [Get API Key](https://thestatic.tv/login)
+- [Get API Key](https://thestatic.tv/dashboard)
 - [SDK on npm](https://www.npmjs.com/package/@thestatic-tv/dcl-sdk)
 - [thestatic.tv](https://thestatic.tv)

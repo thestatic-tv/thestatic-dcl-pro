@@ -4,12 +4,13 @@ Notes for an AI assistant (or you) working in a clone of this template. The READ
 
 ## What this is
 
-A starter Decentraland scene (SDK 7) connected to [thestatic.tv](https://thestatic.tv) through the [`@thestatic-tv/dcl-sdk`](https://www.npmjs.com/package/@thestatic-tv/dcl-sdk) package on its PRO tier: everything in Standard (a video screen fed by thestatic.tv's channels, the Guide UI, the Chat UI, Static Radio's free stations, watch time, visitor analytics) plus the in-scene **Admin Panel**, the scene owner's video and moderation controls.
+A starter Decentraland scene (SDK 7) connected to [thestatic.tv](https://thestatic.tv) through the [`@thestatic-tv/dcl-sdk`](https://www.npmjs.com/package/@thestatic-tv/dcl-sdk) package on its PRO tier: everything in Standard (a video screen fed by thestatic.tv's channels, the Guide UI, the Chat UI, Static Radio's free stations, watch time, visitor analytics) plus the in-scene **Admin Panel**, the scene owner's video and moderation controls, with Decentraland's own Live Streaming built in (DCL STREAM), and on thestatic.tv the Scene Panel (the same controls in a browser, and visitor analytics).
 
 ## Files
 
 - `src/index.ts`: the scene. It builds the screen, plays what the SDK hands it and draws the SDK's UI, the Admin Panel included.
 - `src/DELETE_THIS_DEMO.ts`: the Pro demo key, so a local preview shows the Guide, Chat and the Admin Panel before you have a key (Admin Panel changes made with it are not kept; it is refused outside a preview). When you add your own key, delete it and its import in `index.ts`, and pass your key to `StaticTVClient` directly.
+- `images/decentraland-logo.png`: Decentraland's logo (from its `@dcl/linker-dapp` package, Apache-2.0), on the features board's DCL Live Streaming line.
 - `scene.json`: parcels, spawn point, title. `package.json`: the SDK and Decentraland's tools.
 - Code style: the Prettier settings in `package.json` (no semicolons, single quotes).
 

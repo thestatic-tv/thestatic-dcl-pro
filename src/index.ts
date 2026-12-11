@@ -7,8 +7,11 @@
  * - Video screen with automatic fallback video
  * - Guide UI for browsing channels
  * - Chat UI for real-time messaging
- * - Admin Panel for video/mod controls (PRO EXCLUSIVE)
+ * - Static Radio's free stations
+ * - Admin Panel for video/mod controls (PRO EXCLUSIVE), with Decentraland's own
+ *   Live Streaming built in (DCL STREAM, from `offline: { dclStream: true }`)
  * - Visitor tracking and analytics
+ * - A live status sign (IN SCENE or OUTSIDE, position, players) and a features board
  *
  * SDK TIERS:
  * - FREE ($0):      Session tracking only
