@@ -21,8 +21,9 @@
  * 3. npm install
  * 4. npm start
  *
- * NOTE: PRO tier requires a purchased API key to use SDK features.
- * Demo keys are only available for FREE and STANDARD tiers.
+ * NOTE: until you put in your key, the Pro demo key in DELETE_THIS_DEMO.ts
+ * runs the scene in a local preview (npm start) only. A deployed scene needs
+ * its own Pro key.
  *
  * VIDEO SCREEN SETUP (IMPORTANT):
  * The SDK manages VideoPlayer, but YOU must set up the video texture material.
@@ -63,10 +64,10 @@ const LINKS = {
 }
 
 // ============================================
-// CONFIGURATION - PRO KEY REQUIRED
+// CONFIGURATION - YOUR PRO KEY
 // ============================================
-// Get your PRO key at: https://thestatic.tv
-// Replace the placeholder below with your actual key
+// Get your PRO key at: https://thestatic.tv/dashboard
+// Replace the placeholder below with your actual key (until then the demo key runs a local preview)
 const API_KEY = getDemoKey('dcls_YOUR_API_KEY_HERE')
 
 // ============================================================================

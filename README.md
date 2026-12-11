@@ -26,7 +26,7 @@ npm install
 npm start
 ```
 
-PRO tier requires a purchased API key. Get yours at [thestatic.tv](https://thestatic.tv)
+The scene works in a local preview right away with a Pro demo key (in `DELETE_THIS_DEMO.ts`): the Guide, Chat and the Admin Panel show, and Admin Panel changes are not kept. A deployed scene needs its own Pro key, which you get at [thestatic.tv/dashboard](https://thestatic.tv/dashboard): the demo key is refused outside a preview.
 
 ## Add Your Key
 
@@ -92,7 +92,7 @@ Your own toolbar buttons start at `staticTV.firstSceneSlot`, so none lands on RA
 thestatic-dcl-pro/
 ├── src/
 │   ├── index.ts              # Your scene entry point
-│   └── DELETE_THIS_DEMO.ts   # Helper file - DELETE when using your own key
+│   └── DELETE_THIS_DEMO.ts   # Demo key - DELETE when using your own key
 ├── images/
 │   └── scene-thumbnail.png
 ├── scene.json         # Scene metadata

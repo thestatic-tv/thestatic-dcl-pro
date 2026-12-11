@@ -9,7 +9,7 @@ A starter Decentraland scene (SDK 7) connected to [thestatic.tv](https://thestat
 ## Files
 
 - `src/index.ts`: the scene. It builds the screen, plays what the SDK hands it and draws the SDK's UI, the Admin Panel included.
-- `src/DELETE_THIS_DEMO.ts`: only a key helper here (Pro has no demo key). When you add your own key, delete it and its import in `index.ts`, and pass your key to `StaticTVClient` directly.
+- `src/DELETE_THIS_DEMO.ts`: the Pro demo key, so a local preview shows the Guide, Chat and the Admin Panel before you have a key (Admin Panel changes made with it are not kept; it is refused outside a preview). When you add your own key, delete it and its import in `index.ts`, and pass your key to `StaticTVClient` directly.
 - `scene.json`: parcels, spawn point, title. `package.json`: the SDK and Decentraland's tools.
 - Code style: the Prettier settings in `package.json` (no semicolons, single quotes).
 
@@ -35,7 +35,7 @@ staticTV = new StaticTVClient({
 
 ```bash
 npm install
-npm start              # local preview; Pro features need your own Pro key
+npm start              # local preview; the demo key works until you add yours
 npm run build          # production build
 npm run deploy         # deploy to Decentraland
 ```
