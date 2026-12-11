@@ -45,6 +45,7 @@ import {
   VideoPlayer,
   Billboard,
   BillboardMode,
+  PlayerIdentityData,
   executeTask
 } from '@dcl/sdk/ecs'
 import { Color4, Vector3, Quaternion } from '@dcl/sdk/math'
@@ -54,6 +55,7 @@ import {
   StaticTVClient,
   GuideVideo,
   getSceneBounds,
+  getParcelRects,
   isPlayerInBounds,
   getPlayerPosition
 } from '@thestatic-tv/dcl-sdk'
@@ -182,10 +184,6 @@ async function initializeUI() {
 // Update UI elements to reflect Standard/Pro mode
 function updateUIForPaidMode() {
   const isPro = staticTV.tier === 'pro'
-
-  // Update subtitle text (the tier only: the features board on the back wall lists what it includes)
-  const mutableSubtitle = TextShape.getMutable(subtitleText)
-  mutableSubtitle.text = isPro ? 'PRO TIER ACTIVE' : 'STANDARD TIER ACTIVE'
 
   // Update info panel: everything the tier includes
   const mutableInfoTitle = TextShape.getMutable(infoTitle)
@@ -458,7 +456,7 @@ Material.setPbrMaterial(signFrame, {
 // Main title
 const titleText = engine.addEntity()
 Transform.create(titleText, {
-  position: Vector3.create(8, 4.2, 1.2),
+  position: Vector3.create(8, 4.35, 1.2),
   rotation: Quaternion.fromEulerDegrees(0, 180, 0)
 })
 TextShape.create(titleText, {
@@ -468,108 +466,54 @@ TextShape.create(titleText, {
   width: 10
 })
 
-// Subtitle
-const subtitleText = engine.addEntity()
-Transform.create(subtitleText, {
-  position: Vector3.create(8, 3.2, 1.2),
-  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
-})
-TextShape.create(subtitleText, {
-  text: 'Visitor Tracking Active',
-  fontSize: 2,
-  textColor: COLORS.white,
-  width: 10
-})
-
 // ============================================
-// STATUS PANEL
+// LIVE STATUS (on the welcome sign, under the title)
 // ============================================
-
-// Status panel backdrop (two rows for the session, two for where you stand)
-const statusPanel = engine.addEntity()
-Transform.create(statusPanel, {
-  position: Vector3.create(8, 1.4, 1.5),
-  scale: Vector3.create(4, 2, 0.1)
-})
-MeshRenderer.setBox(statusPanel)
-MeshCollider.setBox(statusPanel)
-Material.setPbrMaterial(statusPanel, {
-  albedoColor: COLORS.darkPanel,
-  metallic: 0.8,
-  roughness: 0.2
-})
-
-// Status indicator orb
-const statusOrb = engine.addEntity()
-Transform.create(statusOrb, {
-  position: Vector3.create(9.5, 2, 1.6),
-  scale: Vector3.create(0.25, 0.25, 0.25)
-})
-MeshRenderer.setSphere(statusOrb)
-
-// Status text
-const statusText = engine.addEntity()
-Transform.create(statusText, {
-  position: Vector3.create(8.2, 2, 1.6),
-  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
-})
-TextShape.create(statusText, {
-  text: 'SESSION: CONNECTING...',
-  fontSize: 1.5,
-  textColor: COLORS.yellow,
-  width: 6
-})
-
-// Session timer text
-const timerText = engine.addEntity()
-Transform.create(timerText, {
-  position: Vector3.create(8.2, 1.5, 1.6),
-  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
-})
-TextShape.create(timerText, {
-  text: 'TIME: 00:00',
-  fontSize: 1.2,
-  textColor: COLORS.white,
-  width: 6
-})
-
+//
 // IN SCENE vs SESSION: the session starts as soon as the scene loads, so it can be ACTIVE while you stand
 // outside its parcels (nearby). thestatic.tv counts the visit only once you step inside (the first heartbeat
-// that says in scene), which is what these two rows show.
+// that says in scene). The rows show both, your position, and how many players are in the scene or nearby.
+//
+// Text on the sign faces into the scene (rotated 180), so the visitor's left is +x: the orbs sit at x 10.7.
 
-// Location indicator orb: green in the scene, red outside
-const locationOrb = engine.addEntity()
-Transform.create(locationOrb, {
-  position: Vector3.create(9.5, 1.05, 1.6),
-  scale: Vector3.create(0.25, 0.25, 0.25)
-})
-MeshRenderer.setSphere(locationOrb)
+const SIGN_Z = 1.2
+const ROW_SESSION_Y = 3.5
+const ROW_LOCATION_Y = 2.95
+const ROW_PLAYERS_Y = 2.4
 
-// Location text: IN SCENE or OUTSIDE
-const locationText = engine.addEntity()
-Transform.create(locationText, {
-  position: Vector3.create(8.2, 1.05, 1.6),
-  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
-})
-TextShape.create(locationText, {
-  text: 'LOCATION: --',
-  fontSize: 1.5,
-  textColor: COLORS.yellow,
-  width: 6
-})
+function signText(x: number, y: number, text: string, fontSize: number, color: Color4): Entity {
+  const entity = engine.addEntity()
+  Transform.create(entity, {
+    position: Vector3.create(x, y, SIGN_Z),
+    rotation: Quaternion.fromEulerDegrees(0, 180, 0)
+  })
+  TextShape.create(entity, { text, fontSize, textColor: color, width: 6 })
+  return entity
+}
 
-// Your position in the scene's own coordinates (x, z; one parcel is 0 to 16)
-const positionText = engine.addEntity()
-Transform.create(positionText, {
-  position: Vector3.create(8.2, 0.65, 1.6),
-  rotation: Quaternion.fromEulerDegrees(0, 180, 0)
-})
-TextShape.create(positionText, {
-  text: 'POS: (--, --)',
-  fontSize: 1.2,
-  textColor: COLORS.cyan,
-  width: 6
-})
+function signOrb(y: number): Entity {
+  const entity = engine.addEntity()
+  Transform.create(entity, {
+    position: Vector3.create(10.7, y, SIGN_Z + 0.05),
+    scale: Vector3.create(0.25, 0.25, 0.25)
+  })
+  MeshRenderer.setSphere(entity)
+  return entity
+}
+
+// Session: green while active, red when not, and how long it has run
+const statusOrb = signOrb(ROW_SESSION_Y)
+const statusText = signText(9.3, ROW_SESSION_Y, 'SESSION: CONNECTING...', 1.5, COLORS.yellow)
+const timerText = signText(6.3, ROW_SESSION_Y, 'TIME: 00:00', 1.5, COLORS.white)
+
+// Location: green in the scene, red outside, and your position in the scene's own coordinates (x, z; one parcel
+// is 0 to 16)
+const locationOrb = signOrb(ROW_LOCATION_Y)
+const locationText = signText(9.3, ROW_LOCATION_Y, 'LOCATION: --', 1.5, COLORS.yellow)
+const positionText = signText(6.3, ROW_LOCATION_Y, 'POS: (--, --)', 1.5, COLORS.cyan)
+
+// Players: everyone the scene can see, inside its parcels or nearby
+const playersText = signText(8, ROW_PLAYERS_Y, 'PLAYERS: --', 1.4, COLORS.white)
 
 // ============================================
 // FLOATING CUBES - Animated decoration
@@ -1251,6 +1195,23 @@ function updateLocation() {
   if (pos) {
     TextShape.getMutable(positionText).text = `POS: (${pos.x.toFixed(0)}, ${pos.z.toFixed(0)})`
   }
+
+  // Every player the scene can see: in its parcels, or nearby. You are counted by the same check as the row above.
+  let playersIn = inScene ? 1 : 0
+  let playersNearby = inScene ? 0 : 1
+  for (const [entity, , transform] of engine.getEntitiesWith(PlayerIdentityData, Transform)) {
+    if (entity === engine.PlayerEntity) continue
+    if (inParcels(transform.position)) playersIn++
+    else playersNearby++
+  }
+  TextShape.getMutable(playersText).text = `PLAYERS: ${playersIn} IN SCENE, ${playersNearby} NEARBY`
+}
+
+// A position inside the scene's parcels, with the SDK's half-meter margin at the edges
+function inParcels(p: { x: number; z: number }): boolean {
+  return getParcelRects().some(
+    (r) => p.x >= r.minX - 0.5 && p.x <= r.maxX + 0.5 && p.z >= r.minZ - 0.5 && p.z <= r.maxZ + 0.5
+  )
 }
 
 function updateTimer() {
