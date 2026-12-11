@@ -183,18 +183,32 @@ async function initializeUI() {
 function updateUIForPaidMode() {
   const isPro = staticTV.tier === 'pro'
 
-  // Update subtitle text
+  // Update subtitle text (the tier only: the features board on the back wall lists what it includes)
   const mutableSubtitle = TextShape.getMutable(subtitleText)
-  mutableSubtitle.text = isPro ? 'PRO - Guide, Chat, Radio & Admin Panel' : 'STANDARD - Guide, Chat & Radio'
-  // The Pro line is the longest: a size down keeps it inside the sign
-  if (isPro) mutableSubtitle.fontSize = 1.7
+  mutableSubtitle.text = isPro ? 'PRO TIER ACTIVE' : 'STANDARD TIER ACTIVE'
 
-  // Update info panel
+  // Update info panel: everything the tier includes
   const mutableInfoTitle = TextShape.getMutable(infoTitle)
   mutableInfoTitle.text = isPro ? 'PRO FEATURES' : 'STANDARD FEATURES'
 
+  const standardFeatures = [
+    'Channel Guide - Live streams & videos',
+    'Real-time Chat - Talk to viewers',
+    'Static Radio - Free music stations',
+    'Watch Metrics - Track watch time',
+    'Visitor Analytics - Who visits, and for how long'
+  ]
+  const proFeatures = [
+    'Admin Panel - Play videos, slots & broadcasts',
+    'Your Channel - Go live on your own screen',
+    'Moderation - Scene admins, kick & ban'
+  ]
   const mutableInfoContent = TextShape.getMutable(infoContent)
-  mutableInfoContent.text = 'Channel Guide UI - Browse streams\nReal-time Chat - Talk to viewers\nWatch Metrics - Track engagement\nClick VIDEOS, CHAT or RADIO to try!'
+  mutableInfoContent.text = isPro
+    ? [...standardFeatures, ...proFeatures, 'Click VIDEOS, CHAT, RADIO or ADMIN to try!'].join('\n')
+    : [...standardFeatures, 'Click VIDEOS, CHAT or RADIO to try!'].join('\n')
+  // Nine lines on the same board: a size down keeps them between the title and the footer
+  mutableInfoContent.fontSize = 1.4
 }
 
 // ============================================================================
