@@ -11,7 +11,7 @@
   "dependencies": {
     "@dcl/js-runtime": "7.33.0",
     "@dcl/sdk": "7.33.0",
-    "@thestatic-tv/dcl-sdk": "^2.24.0"
+    "@thestatic-tv/dcl-sdk": "^2.24.1"
   },
   "devDependencies": {
     "@dcl/sdk-commands": "7.33.0"
